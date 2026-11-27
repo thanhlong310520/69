@@ -14,15 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.x
-      value: 4.47885
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.y
-      value: 4.47885
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.z
-      value: 4.47885
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalPosition.x
@@ -63,6 +63,10 @@ PrefabInstance:
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
+      propertyPath: m_ConstrainProportionsScale
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8632475563444531431, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_Layer
