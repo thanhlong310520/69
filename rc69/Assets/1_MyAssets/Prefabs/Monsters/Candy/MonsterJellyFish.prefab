@@ -85,7 +85,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7992097975271492651, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4775739111571345085}
+      addedObject: {fileID: 8734682245968716605}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
 --- !u!4 &8709256751518769758 stripped
@@ -93,7 +93,7 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7992097975271492651, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
   m_PrefabInstance: {fileID: 1600145782753717877}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &5029513726611106134
+--- !u!1001 &9132572459908531414
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -119,15 +119,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_LocalScale.x
-      value: 8.113729
+      value: 2.1771014
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_LocalScale.y
-      value: 8.113729
+      value: 2.1771014
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_LocalScale.z
-      value: 8.113729
+      value: 2.1771014
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_LocalPosition.x
@@ -583,7 +583,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_Name
-      value: Jelly Fish
+      value: Jelly fish idle move
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       propertyPath: m_Layer
@@ -883,26 +883,21 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1001883907768014542}
+      addedObject: {fileID: 2334676175732535555}
   m_SourcePrefab: {fileID: 100100000, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
---- !u!4 &4775739111571345085 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
-  m_PrefabInstance: {fileID: 5029513726611106134}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &5263869895473763335 stripped
+--- !u!1 &8249472559852042631 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
-  m_PrefabInstance: {fileID: 5029513726611106134}
+  m_PrefabInstance: {fileID: 9132572459908531414}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &1001883907768014542
+--- !u!95 &2334676175732535555
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5263869895473763335}
+  m_GameObject: {fileID: 8249472559852042631}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 22100000, guid: 43538a1c6ce50484ba097f1911ed883c, type: 2}
@@ -917,3 +912,8 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!4 &8734682245968716605 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 36b2282af730df3429c17e8ebd779944, type: 3}
+  m_PrefabInstance: {fileID: 9132572459908531414}
+  m_PrefabAsset: {fileID: 0}

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &1397714376456718411
+--- !u!1001 &1665551438379094914
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -14,15 +14,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.x
-      value: 16.692
+      value: 4.47885
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.y
-      value: 16.692
+      value: 4.47885
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalScale.z
-      value: 16.692
+      value: 4.47885
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_LocalPosition.x
@@ -206,7 +206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_Name
-      value: Pink Dragon
+      value: Pink Dragon idle
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       propertyPath: m_Layer
@@ -322,26 +322,26 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5624671610322655600}
+      addedObject: {fileID: 4587441986187223176}
   m_SourcePrefab: {fileID: 100100000, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
---- !u!4 &1508447131652173728 stripped
+--- !u!4 &1195568571636741225 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
-  m_PrefabInstance: {fileID: 1397714376456718411}
+  m_PrefabInstance: {fileID: 1665551438379094914}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2280162815872726298 stripped
+--- !u!1 &2007571774962085587 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4838cd49366809744921c7ccab0313b5, type: 3}
-  m_PrefabInstance: {fileID: 1397714376456718411}
+  m_PrefabInstance: {fileID: 1665551438379094914}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &5624671610322655600
+--- !u!95 &4587441986187223176
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2280162815872726298}
+  m_GameObject: {fileID: 2007571774962085587}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 22100000, guid: 00c7f24babde7bc4fb762751e771ccde, type: 2}
@@ -441,7 +441,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7992097975271492651, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1508447131652173728}
+      addedObject: {fileID: 1195568571636741225}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
 --- !u!4 &1972222386334504165 stripped

@@ -18,10 +18,10 @@ MonoBehaviour:
   itemType: 2
   spriteIcon: {fileID: 0}
   prefab: {fileID: 5154893147765573554, guid: 3efde38a8e4f21149ba1a6d6d3029fc5, type: 3}
-  rarityType: 3
-  colorType: 7
+  rarityType: 4
+  colorType: 8
   spriteIconLock: {fileID: 0}
-  cost: 3300000
-  income: 33000
+  cost: 20000000
+  income: 200000
   audioClip: {fileID: 0}
   health: 0

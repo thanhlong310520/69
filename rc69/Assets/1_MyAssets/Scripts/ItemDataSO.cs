@@ -65,6 +65,7 @@ namespace Raccoon.Data
         Volcano,
         AbyssOcean,
         Prehistoric,
+        Candy,
         //Cosmic,
         //CherryBlossom,
         //TitanTemple

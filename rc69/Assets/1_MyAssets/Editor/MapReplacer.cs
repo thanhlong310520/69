@@ -62,7 +62,7 @@ public static class MapReplacer
                 "Thay Map_RC69_Final bằng Map RC 69 ver 3 trong scene đang mở?\n\nCó thể Undo (Ctrl+Z). Scene sẽ không tự lưu.",
                 "Thay", "Huỷ"))
             return;
-        try { Replace(); }
+        try { Replace(true); }
         catch (Exception e) { Debug.LogException(e); EditorUtility.DisplayDialog("Replace Map", "Lỗi: " + e.Message + "\nXem Console.", "OK"); }
     }
 
@@ -71,13 +71,13 @@ public static class MapReplacer
 
     // ------------------------------------------------------------------ REPLACE
 
-    static void Replace()
+    public static string Replace(bool interactive)
     {
         if (AssetDatabase.LoadAssetAtPath<GameObject>(NewMapPath) == null) throw new Exception("Không tìm thấy " + NewMapPath);
 
         var oldRoots = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .Where(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)
-                        && PrefabUtility.GetPrefabAssetPathOfNearestPrefabInstanceRoot(t.gameObject) == OldMapPath)
+                        && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == OldMapPath)
             .ToList();
         if (oldRoots.Count != 1) throw new Exception($"Cần đúng 1 instance của {OldMapPath} trong scene, đang có {oldRoots.Count}.");
         var oldRoot = oldRoots[0];
@@ -250,10 +250,511 @@ public static class MapReplacer
         EditorSceneManager.MarkSceneDirty(scene);
         Selection.activeGameObject = newGo;
 
-        log.AppendLine("XONG. Việc còn lại: Bake lại NavMesh (CONTROLER/NavmeshSurface), kiểm tra rồi Ctrl+S.");
+        log.AppendLine(interactive ? "XONG. Việc còn lại: Bake lại NavMesh (CONTROLER/NavmeshSurface), kiểm tra rồi Ctrl+S." : "XONG phần thay map.");
         Debug.Log(log.ToString());
-        Validate(false);
-        EditorUtility.DisplayDialog("Replace Map", "Đã thay map. Xem Console để biết chi tiết.\nNhớ Bake NavMesh và Ctrl+S.", "OK");
+        var validate = Validate(false);
+        if (interactive) EditorUtility.DisplayDialog("Replace Map", "Đã thay map. Xem Console để biết chi tiết.\nNhớ Bake NavMesh và Ctrl+S.", "OK");
+        return log.ToString() + "\n" + validate;
+    }
+
+    // ------------------------------------------------------------------ FIX SUBMESH
+
+    static void FixMenu() => Debug.Log(FixSubmeshMismatch());
+
+    /// <summary>
+    /// Mesh mới có thêm submesh. Dùng slot Normal (material cũ) căn với material hiện tại của renderer
+    /// để biết submesh cũ nằm ở đâu, rồi dựng lại mảng cho mọi môi trường:
+    /// submesh cũ giữ material của môi trường đó, submesh mới dùng tạm material Normal.
+    /// </summary>
+    public static string FixSubmeshMismatch()
+    {
+        var sb = new StringBuilder("[MapReplacer] Fix submesh\n");
+        var ce = UnityEngine.Object.FindObjectsByType<ChangeEnvironment>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+        if (ce == null) return sb.Append("!! Không thấy ChangeEnvironment").ToString();
+        var so = new SerializedObject(ce);
+        var datas = so.FindProperty("datas");
+
+        int normalIdx = -1;
+        for (int i = 0; i < datas.arraySize; i++)
+            if (datas.GetArrayElementAtIndex(i).FindPropertyRelative("type").enumValueIndex == 0) { normalIdx = i; break; }
+        if (normalIdx < 0) return sb.Append("!! Không có môi trường Normal").ToString();
+
+        var normalList = datas.GetArrayElementAtIndex(normalIdx).FindPropertyRelative("listRenderAndMat");
+        for (int j = 0; j < normalList.arraySize; j++)
+        {
+            var r = normalList.GetArrayElementAtIndex(j).FindPropertyRelative("render").objectReferenceValue as Renderer;
+            if (r == null) continue;
+            int sub = SubMeshCount(r);
+            var oldNormal = ReadMats(normalList.GetArrayElementAtIndex(j).FindPropertyRelative("materials"));
+            if (oldNormal.Length == sub) continue;
+
+            var current = r.sharedMaterials; // material Normal của mesh mới (đã remap MatMap)
+            if (current.Length != sub) { sb.AppendLine($"!! {r.name}: renderer có {current.Length} material / {sub} submesh, bỏ qua."); continue; }
+
+            // map: vị trí cũ k -> vị trí mới
+            var map = new int[oldNormal.Length];
+            // Căn theo tên material (vị trí chưa dùng đầu tiên); không thấy thì giữ nguyên vị trí cũ
+            // nếu ô đó trong mesh mới là material không có trong danh sách cũ (art đổi material tại chỗ).
+            var used = new bool[current.Length];
+            var oldSet = new HashSet<Material>(oldNormal);
+            bool ok = true;
+            for (int k = 0; k < oldNormal.Length && ok; k++)
+            {
+                int pos = Array.FindIndex(current, x => x == oldNormal[k]);
+                while (pos >= 0 && used[pos]) pos = Array.FindIndex(current, pos + 1, x => x == oldNormal[k]);
+                if (pos < 0 && k < current.Length && !used[k] && !oldSet.Contains(current[k])) pos = k;
+                if (pos < 0) ok = false; else { map[k] = pos; used[pos] = true; }
+            }
+            if (!ok)
+            {
+                sb.AppendLine($"!! {r.name}: thứ tự material cũ không khớp mesh mới, cần art chỉnh tay.");
+                sb.AppendLine("   cũ : " + string.Join(" | ", oldNormal.Select(m => m ? m.name : "null")));
+                sb.AppendLine("   mới: " + string.Join(" | ", current.Select(m => m ? m.name : "null")));
+                continue;
+            }
+
+            for (int i = 0; i < datas.arraySize; i++)
+            {
+                var list = datas.GetArrayElementAtIndex(i).FindPropertyRelative("listRenderAndMat");
+                for (int s = 0; s < list.arraySize; s++)
+                {
+                    var el = list.GetArrayElementAtIndex(s);
+                    if (el.FindPropertyRelative("render").objectReferenceValue != r) continue;
+                    var matsProp = el.FindPropertyRelative("materials");
+                    var envMats = ReadMats(matsProp);
+                    if (envMats.Length != oldNormal.Length) { sb.AppendLine($"!! {r.name} env {i}: số material khác slot Normal, bỏ qua."); continue; }
+                    var result = (Material[])current.Clone();
+                    if (i != normalIdx) // Normal = đúng material của FBX mới
+                        for (int k = 0; k < map.Length; k++) result[map[k]] = envMats[k];
+                    matsProp.arraySize = result.Length;
+                    for (int k = 0; k < result.Length; k++) matsProp.GetArrayElementAtIndex(k).objectReferenceValue = result[k];
+                }
+            }
+            var newIdx = Enumerable.Range(0, sub).Except(map).Select(x => $"{x}:{(current[x] ? current[x].name : "null")}");
+            sb.AppendLine($"{r.name}: {oldNormal.Length} -> {sub} material. Submesh mới (tạm material Normal): {string.Join(", ", newIdx)}");
+        }
+        so.ApplyModifiedProperties();
+        EditorSceneManager.MarkSceneDirty(ce.gameObject.scene);
+        return sb.ToString();
+    }
+
+    // ------------------------------------------------------------------ RESTORE BY GEOMETRY
+
+    // Object ngoài map cố ý giữ mesh của FBX cũ (bản copy sàn chỉ vẽ submesh 0 của mesh cũ)
+    static readonly HashSet<string> KeepOldMesh = new HashSet<string> { "Base_San (1)" };
+
+    static void RestoreMenu() => Debug.Log(RestoreMaterialsByGeometry());
+
+    /// <summary>
+    /// So hình học tam giác giữa mesh cũ và mới để biết submesh mới nằm ở submesh cũ nào,
+    /// rồi dựng lại material cho mọi môi trường từ bộ material gốc trong ChangeEnvironment.prefab.
+    /// Submesh hoàn toàn mới (không khớp hình học) giữ material của FBX.
+    /// </summary>
+    public static string RestoreMaterialsByGeometry()
+    {
+        var sb = new StringBuilder("[MapReplacer] Restore by geometry\n");
+        var ce = UnityEngine.Object.FindObjectsByType<ChangeEnvironment>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+        if (ce == null) return sb.Append("!! Không thấy ChangeEnvironment").ToString();
+        var prefabCe = PrefabUtility.GetCorrespondingObjectFromSource(ce);
+        if (prefabCe == null) return sb.Append("!! ChangeEnvironment không phải prefab instance").ToString();
+
+        var oldMeshes = AssetDatabase.LoadAllAssetsAtPath(OldMapPath).OfType<Mesh>()
+            .GroupBy(m => m.name).ToDictionary(g => g.Key, g => g.First());
+        var so = new SerializedObject(ce);
+        var soP = new SerializedObject(prefabCe);
+        var datas = so.FindProperty("datas");
+        var datasP = soP.FindProperty("datas");
+        var maps = new Dictionary<Mesh, int[]>();
+        int normalIdx = -1;
+        for (int i = 0; i < datas.arraySize; i++)
+            if (datas.GetArrayElementAtIndex(i).FindPropertyRelative("type").enumValueIndex == 0) normalIdx = i;
+
+        for (int i = 0; i < datas.arraySize && i < datasP.arraySize; i++)
+        {
+            var list = datas.GetArrayElementAtIndex(i).FindPropertyRelative("listRenderAndMat");
+            var listP = datasP.GetArrayElementAtIndex(i).FindPropertyRelative("listRenderAndMat");
+            for (int s = 0; s < list.arraySize && s < listP.arraySize; s++)
+            {
+                var el = list.GetArrayElementAtIndex(s);
+                var r = el.FindPropertyRelative("render").objectReferenceValue as Renderer;
+                var mf = r ? r.GetComponent<MeshFilter>() : null;
+                var newMesh = mf ? mf.sharedMesh : null;
+                if (newMesh == null || AssetDatabase.GetAssetPath(newMesh) != NewMapPath) continue;
+                if (!oldMeshes.TryGetValue(newMesh.name, out var oldMesh)) continue;
+
+                var oldMats = ReadMats(listP.GetArrayElementAtIndex(s).FindPropertyRelative("materials"));
+                if (oldMats.Length != oldMesh.subMeshCount)
+                { sb.AppendLine($"!! {r.name} env {i}: prefab có {oldMats.Length} material / mesh cũ {oldMesh.subMeshCount} submesh, bỏ qua."); continue; }
+
+                if (!maps.TryGetValue(newMesh, out var map)) maps[newMesh] = map = GeoMap(oldMesh, newMesh, sb);
+
+                var fbxMats = PrefabUtility.GetCorrespondingObjectFromSource(r) is Renderer src ? src.sharedMaterials : r.sharedMaterials;
+                var result = new Material[newMesh.subMeshCount];
+                for (int n = 0; n < result.Length; n++)
+                    result[n] = map[n] >= 0 ? oldMats[map[n]] : (n < fbxMats.Length ? fbxMats[n] : null);
+
+                var matsProp = el.FindPropertyRelative("materials");
+                matsProp.arraySize = result.Length;
+                for (int k = 0; k < result.Length; k++) matsProp.GetArrayElementAtIndex(k).objectReferenceValue = result[k];
+
+                if (i == normalIdx) { Undo.RecordObject(r, "Restore"); r.sharedMaterials = result; }
+            }
+        }
+        so.ApplyModifiedProperties();
+
+        // Bản copy sàn: trả về mesh cũ để vẽ đúng vùng như trước
+        foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (!KeepOldMesh.Contains(mf.name) || mf.sharedMesh == null) continue;
+            if (AssetDatabase.GetAssetPath(mf.sharedMesh) != NewMapPath) continue;
+            if (!oldMeshes.TryGetValue(mf.sharedMesh.name, out var om)) continue;
+            Undo.RecordObject(mf, "Restore"); mf.sharedMesh = om;
+            var mc = mf.GetComponent<MeshCollider>();
+            if (mc) { Undo.RecordObject(mc, "Restore"); mc.sharedMesh = om; }
+            sb.AppendLine($"{mf.name}: trả về mesh cũ '{om.name}'.");
+        }
+
+        EditorSceneManager.MarkSceneDirty(ce.gameObject.scene);
+        return sb.ToString();
+    }
+
+    static int[] GeoMap(Mesh oldM, Mesh newM, StringBuilder sb)
+    {
+        var res = new int[newM.subMeshCount];
+        foreach (var scale in new[] { 1000f, 50f })
+        {
+            var ov = oldM.vertices;
+            var dict = new Dictionary<Vector3Int, int>();
+            for (int j = 0; j < oldM.subMeshCount; j++)
+            {
+                var t = oldM.GetTriangles(j);
+                for (int k = 0; k < t.Length; k += 3) dict[Q((ov[t[k]] + ov[t[k + 1]] + ov[t[k + 2]]) / 3f, scale)] = j;
+            }
+            var nv = newM.vertices;
+            bool allGood = true;
+            var lines = new StringBuilder();
+            for (int n = 0; n < newM.subMeshCount; n++)
+            {
+                var t = newM.GetTriangles(n);
+                var votes = new int[oldM.subMeshCount];
+                int matched = 0, total = t.Length / 3;
+                for (int k = 0; k < t.Length; k += 3)
+                    if (dict.TryGetValue(Q((nv[t[k]] + nv[t[k + 1]] + nv[t[k + 2]]) / 3f, scale), out var j)) { votes[j]++; matched++; }
+                int best = Array.IndexOf(votes, votes.Max());
+                res[n] = total > 0 && votes[best] * 2 >= total ? best : -1;
+                if (res[n] < 0 && matched > 0) allGood = false;
+                lines.AppendLine($"   {newM.name} submesh {n}: khớp {matched}/{total} tam giác -> {(res[n] >= 0 ? "submesh cũ " + best : "MỚI (giữ material FBX)")}");
+            }
+            if (allGood || scale == 50f) { sb.Append(lines); break; }
+        }
+
+        // Mesh bị dựng lại hoàn toàn (không tam giác nào trùng): căn theo vị trí nhìn từ trên xuống
+        if (res.All(x => x < 0)) res = ContainMap(oldM, newM, sb);
+        return res;
+    }
+
+    // Căn theo vị trí nhìn từ trên xuống: tâm tam giác mới nằm TRONG tam giác mặt trên nào của mesh cũ
+    static int[] ContainMap(Mesh oldM, Mesh newM, StringBuilder sb)
+    {
+        sb.AppendLine($"   {newM.name}: lưới bị dựng lại, căn theo vị trí (XZ). Bounds cũ {oldM.bounds.center}/{oldM.bounds.size}, mới {newM.bounds.center}/{newM.bounds.size}");
+        var ov = oldM.vertices;
+        var tris = new List<(Vector2 a, Vector2 b, Vector2 c, float y, int sub)>();
+        for (int j = 0; j < oldM.subMeshCount; j++)
+        {
+            var t = oldM.GetTriangles(j);
+            for (int k = 0; k < t.Length; k += 3)
+            {
+                Vector3 A = ov[t[k]], B = ov[t[k + 1]], C = ov[t[k + 2]];
+                if (Mathf.Abs(Vector3.Cross(B - A, C - A).normalized.y) < 0.5f) continue; // bỏ mặt đứng
+                tris.Add((new Vector2(A.x, A.z), new Vector2(B.x, B.z), new Vector2(C.x, C.z), (A.y + B.y + C.y) / 3f, j));
+            }
+        }
+        var nv = newM.vertices;
+        var res = new int[newM.subMeshCount];
+        for (int n = 0; n < newM.subMeshCount; n++)
+        {
+            var t = newM.GetTriangles(n);
+            var votes = new int[oldM.subMeshCount];
+            int flat = 0, hit = 0;
+            for (int k = 0; k < t.Length; k += 3)
+            {
+                Vector3 A = nv[t[k]], B = nv[t[k + 1]], C = nv[t[k + 2]];
+                if (Mathf.Abs(Vector3.Cross(B - A, C - A).normalized.y) < 0.5f) continue;
+                flat++;
+                var c = (A + B + C) / 3f;
+                var p = new Vector2(c.x, c.z);
+                float bestY = float.MinValue; int bj = -1;
+                foreach (var tr in tris)
+                    if (tr.y > bestY && InTri(p, tr.a, tr.b, tr.c)) { bestY = tr.y; bj = tr.sub; }
+                if (bj >= 0) { votes[bj]++; hit++; }
+            }
+            int win = Array.IndexOf(votes, votes.Max());
+            res[n] = hit > 0 && votes[win] * 2 >= hit ? win : -1;
+            sb.AppendLine($"   {newM.name} submesh {n}: {hit}/{flat} mặt phẳng nằm trên sàn cũ -> {(res[n] >= 0 ? $"submesh cũ {win} ({votes[win]} phiếu)" : "vùng MỚI (giữ material FBX)")}");
+        }
+        return res;
+    }
+
+    static bool InTri(Vector2 p, Vector2 a, Vector2 b, Vector2 c)
+    {
+        float d1 = (p.x - b.x) * (a.y - b.y) - (a.x - b.x) * (p.y - b.y);
+        float d2 = (p.x - c.x) * (b.y - c.y) - (b.x - c.x) * (p.y - c.y);
+        float d3 = (p.x - a.x) * (c.y - a.y) - (c.x - a.x) * (p.y - a.y);
+        bool neg = d1 < 0 || d2 < 0 || d3 < 0, pos = d1 > 0 || d2 > 0 || d3 > 0;
+        return !(neg && pos);
+    }
+
+    static Vector3Int Q(Vector3 v, float s) => new Vector3Int(Mathf.RoundToInt(v.x * s), Mathf.RoundToInt(v.y * s), Mathf.RoundToInt(v.z * s));
+
+    // ------------------------------------------------------------------ COMPARE FBX + GHI VÀO PREFAB
+
+    const string CompareReport = "Logs/MapMaterialCompare.txt";
+
+    /// <summary>
+    /// So thứ tự material của từng mesh giữa FBX cũ và FBX mới (ghép theo TÊN material; không có tên thì
+    /// giữ vị trí cũ nếu art chỉ đổi material tại chỗ). Dựng lại mảng material của mọi môi trường theo
+    /// thứ tự mới và GHI VÀO ChangeEnvironment.prefab, rồi bỏ override material trong scene.
+    /// Material mới hoàn toàn (Candy, Galaxy...) = material của FBX ở mọi môi trường (art thay sau).
+    /// </summary>
+    public static string CompareAndApplyToPrefab()
+    {
+        var sb = new StringBuilder("[MapReplacer] Compare FBX -> Prefab\n");
+        var rep = new StringBuilder($"So sánh material: {OldMapPath}  vs  {NewMapPath}\n(idx mới | material mới | <- idx cũ | material cũ)\n");
+
+        var ce = UnityEngine.Object.FindObjectsByType<ChangeEnvironment>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+        var prefabCe = ce ? PrefabUtility.GetCorrespondingObjectFromSource(ce) : null;
+        if (prefabCe == null) return sb.Append("!! Không thấy ChangeEnvironment prefab instance").ToString();
+        var prefabPath = AssetDatabase.GetAssetPath(prefabCe);
+
+        var mapInst = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)
+                                 && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == NewMapPath);
+        if (mapInst == null) return sb.Append("!! Không thấy map mới trong scene").ToString();
+
+        var oldR = RenderersByPath(AssetDatabase.LoadAssetAtPath<GameObject>(OldMapPath).transform);
+        var newR = RenderersByPath(AssetDatabase.LoadAssetAtPath<GameObject>(NewMapPath).transform);
+
+        var so = new SerializedObject(ce);
+        var datas = so.FindProperty("datas");
+        int envCount = datas.arraySize;
+        int slotCount = datas.GetArrayElementAtIndex(0).FindPropertyRelative("listRenderAndMat").arraySize;
+
+        // Mảng gốc (theo thứ tự FBX cũ) đang nằm trong prefab
+        var soP = new SerializedObject(prefabCe);
+        var datasP = soP.FindProperty("datas");
+        var original = new Material[envCount][][];
+        for (int i = 0; i < envCount; i++)
+        {
+            var lp = datasP.GetArrayElementAtIndex(i).FindPropertyRelative("listRenderAndMat");
+            original[i] = new Material[slotCount][];
+            for (int s = 0; s < slotCount && s < lp.arraySize; s++)
+                original[i][s] = ReadMats(lp.GetArrayElementAtIndex(s).FindPropertyRelative("materials"));
+        }
+
+        // Tính mảng mới cho từng slot
+        var result = new Material[envCount][][];
+        for (int i = 0; i < envCount; i++) result[i] = new Material[slotCount][];
+        var renderers = new Renderer[slotCount];
+        for (int s = 0; s < slotCount; s++)
+        {
+            var r = datas.GetArrayElementAtIndex(0).FindPropertyRelative("listRenderAndMat").GetArrayElementAtIndex(s)
+                .FindPropertyRelative("render").objectReferenceValue as Renderer;
+            renderers[s] = r;
+            if (r == null) { rep.AppendLine($"\n[slot {s}] render = None, bỏ qua"); continue; }
+            var path = PathFrom(r.transform, mapInst);
+            if (!newR.TryGetValue(path, out var nr)) { rep.AppendLine($"\n[slot {s}] {path}: không có trong FBX mới"); continue; }
+            var newMats = nr.sharedMaterials;
+            oldR.TryGetValue(path, out var orr);
+            var oldMats = orr ? orr.sharedMaterials : new Material[0];
+
+            var map = MapByName(oldMats, newMats);
+            rep.AppendLine($"\n[slot {s}] {path}   cũ {oldMats.Length} -> mới {newMats.Length} material");
+            for (int n = 0; n < newMats.Length; n++)
+                rep.AppendLine($"   {n,2} | {Nm(newMats[n]),-28} <- {(map[n] >= 0 ? $"{map[n],2} | {Nm(oldMats[map[n]])}" : "MỚI (dùng material FBX cho mọi môi trường)")}");
+
+            for (int i = 0; i < envCount; i++)
+            {
+                var orig = original[i][s];
+                var res = new Material[newMats.Length];
+                for (int n = 0; n < res.Length; n++)
+                    res[n] = map[n] >= 0 && orig != null && map[n] < orig.Length && orig[map[n]] != null ? orig[map[n]] : newMats[n];
+                result[i][s] = res;
+            }
+        }
+
+        // Ghi vào prefab
+        var root = PrefabUtility.LoadPrefabContents(prefabPath);
+        try
+        {
+            var pce = root.GetComponentInChildren<ChangeEnvironment>(true);
+            var pso = new SerializedObject(pce);
+            var pd = pso.FindProperty("datas");
+            for (int i = 0; i < envCount && i < pd.arraySize; i++)
+            {
+                var list = pd.GetArrayElementAtIndex(i).FindPropertyRelative("listRenderAndMat");
+                if (list.arraySize < slotCount) list.arraySize = slotCount;
+                for (int s = 0; s < slotCount; s++)
+                {
+                    if (result[i][s] == null) continue;
+                    var el = list.GetArrayElementAtIndex(s);
+                    if (s >= original[i].Length || original[i][s] == null || original[i][s].Length == 0)
+                        el.FindPropertyRelative("render").objectReferenceValue = null; // slot mới: render gán ở scene
+                    var mp = el.FindPropertyRelative("materials");
+                    mp.arraySize = result[i][s].Length;
+                    for (int k = 0; k < result[i][s].Length; k++) mp.GetArrayElementAtIndex(k).objectReferenceValue = result[i][s][k];
+                }
+            }
+            pso.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+        }
+        finally { PrefabUtility.UnloadPrefabContents(root); }
+        sb.AppendLine($"Đã ghi {envCount} môi trường x {slotCount} slot vào {prefabPath}");
+
+        // Bỏ override material trong scene để dùng giá trị prefab
+        so = new SerializedObject(ce);
+        int reverted = 0;
+        for (int i = 0; i < envCount; i++)
+            for (int s = 0; s < slotCount; s++)
+            {
+                var p = so.FindProperty($"datas.Array.data[{i}].listRenderAndMat.Array.data[{s}].materials");
+                if (p != null && p.prefabOverride) { PrefabUtility.RevertPropertyOverride(p, InteractionMode.AutomatedAction); reverted++; }
+            }
+        // Renderer của map: bỏ override material tôi đã gán (ChangeEnvironment tự gán lúc chạy)
+        foreach (var r in renderers.Where(x => x != null).Distinct())
+        {
+            var rso = new SerializedObject(r);
+            var mp = rso.FindProperty("m_Materials");
+            if (mp.prefabOverride) { PrefabUtility.RevertPropertyOverride(mp, InteractionMode.AutomatedAction); reverted++; }
+        }
+        sb.AppendLine($"Bỏ {reverted} override material trong scene.");
+
+        System.IO.Directory.CreateDirectory("Logs");
+        System.IO.File.WriteAllText(CompareReport, rep.ToString(), Encoding.UTF8);
+        sb.AppendLine("Bảng so sánh: " + CompareReport);
+        EditorSceneManager.MarkSceneDirty(ce.gameObject.scene);
+        return sb.ToString();
+    }
+
+    /// <summary>idx mới -> idx cũ. Ghép theo tên (vị trí chưa dùng đầu tiên); không thấy tên thì giữ vị trí cũ
+    /// nếu ô cũ đó chưa dùng và material cũ ở ô đó không còn xuất hiện trong mesh mới (đổi tại chỗ).</summary>
+    static int[] MapByName(Material[] oldMats, Material[] newMats)
+    {
+        var map = Enumerable.Repeat(-1, newMats.Length).ToArray();
+        var used = new bool[oldMats.Length];
+        for (int n = 0; n < newMats.Length; n++)
+            for (int k = 0; k < oldMats.Length; k++)
+                if (!used[k] && Nm(oldMats[k]) == Nm(newMats[n])) { map[n] = k; used[k] = true; break; }
+        var newNames = new HashSet<string>(newMats.Select(Nm));
+        for (int n = 0; n < newMats.Length; n++)
+            if (map[n] < 0 && n < oldMats.Length && !used[n] && !newNames.Contains(Nm(oldMats[n]))
+                || map[n] < 0 && n < oldMats.Length && !used[n] && oldMats.Take(n).Count(m => Nm(m) == Nm(oldMats[n])) > 0)
+            { map[n] = n; used[n] = true; }
+        return map;
+    }
+
+    static string Nm(Material m) => m ? m.name : "null";
+
+    static Dictionary<string, Renderer> RenderersByPath(Transform root)
+    {
+        var d = new Dictionary<string, Renderer>();
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true)) d[PathFrom(r.transform, root)] = r;
+        return d;
+    }
+
+    static string PathFrom(Transform t, Transform root)
+    {
+        var parts = new List<string>();
+        for (var c = t; c != null && c != root; c = c.parent)
+        {
+            int dup = 0;
+            if (c.parent != null)
+                for (int i = 0; i < c.parent.childCount && c.parent.GetChild(i) != c; i++)
+                    if (c.parent.GetChild(i).name == c.name) dup++;
+            parts.Add(dup == 0 ? c.name : c.name + "#" + dup);
+        }
+        parts.Reverse();
+        return string.Join("/", parts);
+    }
+
+    // ------------------------------------------------------------------ SCREENSHOTS (so sánh)
+
+    /// <summary>Chụp top-down map mới (hiện tại) và map cũ (tạm tạo rồi xoá) ra thư mục Logs/MapShots.</summary>
+    public static string CompareShots()
+    {
+        var sb = new StringBuilder("[MapReplacer] Shots\n");
+        var newMap = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .FirstOrDefault(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)
+                                 && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == NewMapPath);
+        if (newMap == null) return sb.Append("!! Không thấy map mới").ToString();
+        System.IO.Directory.CreateDirectory("Logs/MapShots");
+
+        var oldGo = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(OldMapPath), newMap.gameObject.scene);
+        try
+        {
+            oldGo.transform.SetPositionAndRotation(newMap.position, newMap.rotation);
+            oldGo.transform.localScale = newMap.lossyScale;
+            // map cũ dùng đúng material cũ của từng renderer (Normal = material FBX cũ đã remap)
+            var floorCopy = UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .FirstOrDefault(m => KeepOldMesh.Contains(m.name));
+
+            var b = Bounds(newMap.gameObject);
+            b.Encapsulate(Bounds(oldGo));
+            sb.AppendLine($"Bounds {b.center} / {b.size}");
+
+            oldGo.SetActive(false);
+            Shot(b, "new_full", 600, 2048);
+            Shot(new Bounds(new Vector3(b.center.x, b.center.y, newMap.position.z - 185f), new Vector3(b.size.x, b.size.y, 160f)), "new_home", 1024, 1024);
+            oldGo.SetActive(true);
+            newMap.gameObject.SetActive(false);
+            bool fc = floorCopy && floorCopy.gameObject.activeSelf;
+            Shot(b, "old_full", 600, 2048);
+            Shot(new Bounds(new Vector3(b.center.x, b.center.y, newMap.position.z - 185f), new Vector3(b.size.x, b.size.y, 160f)), "old_home", 1024, 1024);
+            newMap.gameObject.SetActive(true);
+            sb.AppendLine("Đã chụp Logs/MapShots/{new,old}_{full,home}.png");
+        }
+        finally { UnityEngine.Object.DestroyImmediate(oldGo); newMap.gameObject.SetActive(true); }
+        return sb.ToString();
+    }
+
+    static Bounds Bounds(GameObject go)
+    {
+        var rs = go.GetComponentsInChildren<Renderer>(true);
+        var b = rs[0].bounds;
+        foreach (var r in rs) b.Encapsulate(r.bounds);
+        return b;
+    }
+
+    static void Shot(Bounds b, string name, int w, int h)
+    {
+        var camGo = new GameObject("__shotcam") { hideFlags = HideFlags.HideAndDontSave };
+        try
+        {
+            var cam = camGo.AddComponent<Camera>();
+            cam.orthographic = true;
+            cam.transform.position = b.center + Vector3.up * (b.extents.y + 100f);
+            cam.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            cam.orthographicSize = Mathf.Max(b.extents.z, b.extents.x * h / (float)w);
+            cam.aspect = w / (float)h;
+            cam.nearClipPlane = 1f; cam.farClipPlane = b.size.y + 400f;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black;
+            var rt = new RenderTexture(w, h, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
+            System.IO.File.WriteAllBytes($"Logs/MapShots/{name}.png", tex.EncodeToPNG());
+            RenderTexture.active = null; cam.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex);
+        }
+        finally { UnityEngine.Object.DestroyImmediate(camGo); }
+    }
+
+    static Material[] ReadMats(SerializedProperty arr)
+    {
+        var m = new Material[arr.arraySize];
+        for (int i = 0; i < m.Length; i++) m[i] = arr.GetArrayElementAtIndex(i).objectReferenceValue as Material;
+        return m;
     }
 
     // ------------------------------------------------------------------ HELPERS
@@ -405,15 +906,15 @@ public static class MapReplacer
 
     // ------------------------------------------------------------------ VALIDATE
 
-    static void Validate(bool dialog)
+    public static string Validate(bool dialog)
     {
         var sb = new StringBuilder("[MapReplacer] Validate\n");
         int errors = 0, warnings = 0;
 
         foreach (var mf in UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (IsOldMesh(mf.sharedMesh)) { sb.AppendLine($"  ERROR MeshFilter {mf.name} vẫn dùng mesh FBX cũ"); errors++; }
+            if (IsOldMesh(mf.sharedMesh) && !KeepOldMesh.Contains(mf.name)) { sb.AppendLine($"  ERROR MeshFilter {mf.name} vẫn dùng mesh FBX cũ"); errors++; }
         foreach (var mc in UnityEngine.Object.FindObjectsByType<MeshCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (IsOldMesh(mc.sharedMesh)) { sb.AppendLine($"  ERROR MeshCollider {mc.name} vẫn dùng mesh FBX cũ"); errors++; }
+            if (IsOldMesh(mc.sharedMesh) && !KeepOldMesh.Contains(mc.name)) { sb.AppendLine($"  ERROR MeshCollider {mc.name} vẫn dùng mesh FBX cũ"); errors++; }
 
         var ce = UnityEngine.Object.FindObjectsByType<ChangeEnvironment>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
         if (ce == null) { sb.AppendLine("  ERROR không có ChangeEnvironment"); errors++; }
@@ -439,7 +940,7 @@ public static class MapReplacer
 
         var newMap = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
             .FirstOrDefault(t => PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)
-                                 && PrefabUtility.GetPrefabAssetPathOfNearestPrefabInstanceRoot(t.gameObject) == NewMapPath);
+                                 && PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) == NewMapPath);
         if (newMap != null)
         {
             foreach (var mf in newMap.GetComponentsInChildren<MeshFilter>(true))
@@ -458,5 +959,6 @@ public static class MapReplacer
         else if (warnings > 0) Debug.LogWarning(sb.ToString());
         else Debug.Log(sb.ToString());
         if (dialog) EditorUtility.DisplayDialog("Validate Map", $"{errors} lỗi, {warnings} cảnh báo. Xem Console.", "OK");
+        return sb.ToString();
     }
 }

@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &4523656165161338359
+--- !u!1001 &5778375657263715830
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_LocalScale.x
-      value: 39.616764
+      value: 10.6300955
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_LocalScale.y
-      value: 39.616764
+      value: 10.6300955
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_LocalScale.z
-      value: 39.616764
+      value: 10.6300955
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -146,7 +146,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_Name
-      value: World Tiger
+      value: World tiger idle
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a3bc126d883a76241868f440261c423f, type: 3}
       propertyPath: m_Layer
@@ -238,21 +238,26 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: a3bc126d883a76241868f440261c423f, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5139044747338766763}
+      addedObject: {fileID: 5528838713877726861}
   m_SourcePrefab: {fileID: 100100000, guid: a3bc126d883a76241868f440261c423f, type: 3}
---- !u!1 &3604613088394852518 stripped
+--- !u!4 &6321456797320917533 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
+  m_PrefabInstance: {fileID: 5778375657263715830}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &6697279094980798631 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: a3bc126d883a76241868f440261c423f, type: 3}
-  m_PrefabInstance: {fileID: 4523656165161338359}
+  m_PrefabInstance: {fileID: 5778375657263715830}
   m_PrefabAsset: {fileID: 0}
---- !u!95 &5139044747338766763
+--- !u!95 &5528838713877726861
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3604613088394852518}
+  m_GameObject: {fileID: 6697279094980798631}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 22100000, guid: 0f9de3b900a608b43be95ee0e8813367, type: 2}
@@ -267,11 +272,6 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!4 &4129229309364658716 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a3bc126d883a76241868f440261c423f, type: 3}
-  m_PrefabInstance: {fileID: 4523656165161338359}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &8075665698872709556
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -357,7 +357,7 @@ PrefabInstance:
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 7992097975271492651, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 4129229309364658716}
+      addedObject: {fileID: 6321456797320917533}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 9d0e9a2e8007c4598a98619a73d49d1e, type: 3}
 --- !u!4 &2232419723489861023 stripped
