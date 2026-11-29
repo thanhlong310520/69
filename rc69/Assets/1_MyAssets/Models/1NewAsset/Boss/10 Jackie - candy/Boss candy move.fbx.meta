@@ -13,12 +13,12 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Jackierig_lambert3
-    second: {fileID: 2100000, guid: d7421778277e1194e96016464fa23c7d, type: 2}
+    second: {fileID: 2100000, guid: 8b5e247a5b0a148449f034928ec9ad44, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Jackierig_lambert4
-    second: {fileID: 2100000, guid: d7421778277e1194e96016464fa23c7d, type: 2}
+    second: {fileID: 2100000, guid: 81f71c10e70958140ae9a2015a6a5dd2, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
@@ -135,7 +135,7 @@ ModelImporter:
     armStretch: 0.05
     legStretch: 0.05
     feetSpacing: 0
-    globalScale: 0.25
+    globalScale: 25
     rootMotionBoneName: 
     hasTranslationDoF: 0
     hasExtraRoot: 0

@@ -24,6 +24,6 @@ MonoBehaviour:
   cost: 25000000000
   monsterSO: {fileID: 11400000, guid: aafac67aee2d83306a81085223d5c0a6, type: 2}
   growTime:
-    hours: 6
-    minutes: 30
+    hours: 0
+    minutes: 1
     seconds: 0

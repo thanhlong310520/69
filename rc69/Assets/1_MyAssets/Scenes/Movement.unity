@@ -20094,6 +20094,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 864a38cdf1fa43af94c74951cb219c0f, type: 2}
   - {fileID: 11400000, guid: 1b03890eaf6d486b8833a18af6786609, type: 2}
   - {fileID: 11400000, guid: 69eddfb55fb2410fbb7135cd6d444d15, type: 2}
+  - {fileID: 11400000, guid: aa604a9cdcb0f4643a0ab35a0d362a31, type: 2}
+  - {fileID: 11400000, guid: 61506b37531e3554888454c389dbd451, type: 2}
+  - {fileID: 11400000, guid: 95058b74af2ef8b4eba6f42bc41e7ad1, type: 2}
+  - {fileID: 11400000, guid: ca34b03f68c35ea4a9953482ab7a4f8f, type: 2}
   botDataSOs:
   - {fileID: 11400000, guid: 132ddece235a72647a9f1b8156586e74, type: 2}
   - {fileID: 11400000, guid: 4cd4776203c8363408e66ce6c4569665, type: 2}
@@ -20159,6 +20163,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 47d7133de4ccabd4ba8e9b5fa57cfd3b, type: 2}
   - {fileID: 11400000, guid: 50b2316c4cf846e4591f2e5821d576fa, type: 2}
   - {fileID: 11400000, guid: 73f0d58cb8e0b714ba08ce1f54d773b8, type: 2}
+  - {fileID: 11400000, guid: 8fc42a46afaff74f894e47415398e473, type: 2}
+  - {fileID: 11400000, guid: 1de89334076f6b8e3c23fa21ee4b43db, type: 2}
+  - {fileID: 11400000, guid: 711e19b3429b7a7715b1b5a0f8c9d89e, type: 2}
+  - {fileID: 11400000, guid: aafac67aee2d83306a81085223d5c0a6, type: 2}
   indexRewardDataSOs:
   - {fileID: 11400000, guid: e9557f5ba24e3c04c9967c4f98c08415, type: 2}
   - {fileID: 11400000, guid: 26ce3d00c5d511940914e0d1ccf3d235, type: 2}
@@ -50574,13 +50582,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SpawnBox
   datas:
   - holderEgg: {fileID: 205112564}
-    so: {fileID: 11400000, guid: a00f52877e644940a0423040a752a472, type: 2}
+    so: {fileID: 11400000, guid: aa604a9cdcb0f4643a0ab35a0d362a31, type: 2}
   - holderEgg: {fileID: 579519076}
-    so: {fileID: 11400000, guid: 3e4e6cc9267f4b6ba5a24cf764123f6c, type: 2}
+    so: {fileID: 11400000, guid: 61506b37531e3554888454c389dbd451, type: 2}
   - holderEgg: {fileID: 507213492}
-    so: {fileID: 11400000, guid: b3eee3c4106f481b88ab5cb430e197e7, type: 2}
+    so: {fileID: 11400000, guid: 95058b74af2ef8b4eba6f42bc41e7ad1, type: 2}
   - holderEgg: {fileID: 4664654}
-    so: {fileID: 11400000, guid: e83ca764f66a45c193a312159196deba, type: 2}
+    so: {fileID: 11400000, guid: ca34b03f68c35ea4a9953482ab7a4f8f, type: 2}
   - holderEgg: {fileID: 828633055}
     so: {fileID: 11400000, guid: b21c22be530a458a87e27fae0f6d473f, type: 2}
   - holderEgg: {fileID: 1578914350}

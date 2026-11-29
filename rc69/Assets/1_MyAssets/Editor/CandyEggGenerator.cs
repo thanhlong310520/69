@@ -104,6 +104,57 @@ public static class CandyEggGenerator
         return log.ToString();
     }
 
+    /// <summary>Thêm data trứng / monster Candy vào GamePlayControl.eggDataSOs / botDataSOs của scene Movement.</summary>
+    public static string RegisterInScene()
+    {
+        const string scenePath = "Assets/1_MyAssets/Scenes/Movement.unity";
+        var log = new StringBuilder("[CandyEggGenerator] Register\n");
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return log.Append("!! Đang Play mode, hãy thoát Play rồi chạy lại.").ToString();
+        var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath(scenePath);
+        bool opened = false;
+        if (!scene.isLoaded)
+        {
+            scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+            opened = true;
+        }
+        var gpc = scene.GetRootGameObjects()
+            .SelectMany(r => r.GetComponentsInChildren<Raccoon.Controller.GamePlayControl>(true)).FirstOrDefault();
+        if (gpc == null) return log.Append("!! Không thấy GamePlayControl").ToString();
+
+        var so = new SerializedObject(gpc);
+        int added = 0;
+        added += AddAll(so.FindProperty("eggDataSOs"), EggDataDir, log);
+        added += AddAll(so.FindProperty("botDataSOs"), MonsterDataDir, log);
+        so.ApplyModifiedProperties();
+
+        if (added > 0)
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+            log.AppendLine(UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene) ? "Đã lưu scene." : "!! Không lưu được scene.");
+        }
+        if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+        log.AppendLine($"Thêm {added} data.");
+        return log.ToString();
+    }
+
+    static int AddAll(SerializedProperty list, string dir, StringBuilder log)
+    {
+        int n = 0;
+        foreach (var g in AssetDatabase.FindAssets("t:ItemDataSO", new[] { dir }))
+        {
+            var a = AssetDatabase.LoadAssetAtPath<ItemDataSO>(AssetDatabase.GUIDToAssetPath(g));
+            bool exists = false;
+            for (int i = 0; i < list.arraySize; i++)
+                if (list.GetArrayElementAtIndex(i).objectReferenceValue == a) { exists = true; break; }
+            if (exists) { log.AppendLine($"   đã có {list.name}: {a.name}"); continue; }
+            list.arraySize++;
+            list.GetArrayElementAtIndex(list.arraySize - 1).objectReferenceValue = a;
+            log.AppendLine($"   + {list.name}: {a.name}");
+            n++;
+        }
+        return n;
+    }
+
     static GameObject BuildPrefab(GameObject basePrefab, string path, string name, string holderName,
         GameObject model, RuntimeAnimatorController ctrl, float refHeight, bool alwaysFit, StringBuilder log)
     {
