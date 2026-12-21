@@ -7,6 +7,85 @@
       "dependencies": {},
       "hash": "8adb2350ad1076de02a8acf63e2048efa07cf9ba"
     },
+    "com.applovin.mediation.adapters.facebook.android": {
+      "version": "6220100.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.facebook.ios": {
+      "version": "6220100.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.google.android": {
+      "version": "25060000.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.google.ios": {
+      "version": "13130000.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.mintegral.android": {
+      "version": "17023100.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.mintegral.ios": {
+      "version": "802000000.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.unityads.android": {
+      "version": "4220000.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.unityads.ios": {
+      "version": "4220000.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.vungle.android": {
+      "version": "7080100.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.adapters.vungle.ios": {
+      "version": "7080100.0.0",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {},
+      "url": "https://unity.packages.applovin.com"
+    },
+    "com.applovin.mediation.ads": {
+      "version": "8.7.1",
+      "depth": 0,
+      "source": "registry",
+      "dependencies": {
+        "com.google.external-dependency-manager": "1.2.182"
+      },
+      "url": "https://unity.packages.applovin.com"
+    },
     "com.github-glitchenzo.nugetforunity": {
       "version": "https://github.com/GlitchEnzo/NuGetForUnity.git?path=/src/NuGetForUnity",
       "depth": 0,
@@ -15,7 +94,7 @@
       "hash": "acc1c7bc9ea34c33b830e40316fca52553878d29"
     },
     "com.google.ads.mobile": {
-      "version": "11.5.0",
+      "version": "11.4.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -24,18 +103,9 @@
       },
       "url": "https://package.openupm.com"
     },
-    "com.google.ads.mobile.mediation.metaaudiencenetwork": {
-      "version": "3.20.1",
-      "depth": 0,
-      "source": "registry",
-      "dependencies": {
-        "com.google.ads.mobile": "11.0.0"
-      },
-      "url": "https://package.openupm.com"
-    },
     "com.google.external-dependency-manager": {
       "version": "1.2.187",
-      "depth": 1,
+      "depth": 0,
       "source": "registry",
       "dependencies": {},
       "url": "https://package.openupm.com"
@@ -103,11 +173,11 @@
       "url": "https://package.openupm.com"
     },
     "com.raccoon.adpack": {
-      "version": "https://github.com/raccoon-studio-tripglobal/raccoon-ads-kit.git#beta_test",
+      "version": "https://github.com/raccoon-studio-tripglobal/raccoon-ads-kit.git#alpha_test",
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "5e4d3f6a71e281c4ac5d7183ed5b3980d8d0538d"
+      "hash": "484ec5f72604d7cb7480949d772519306191b180"
     },
     "com.raccoon.game-kit": {
       "version": "https://github.com/namtuoc91/unity_kit_upm.git#upm",
@@ -123,7 +193,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "d0379274069801791d47fdf958e6ee0d2c36c7bb"
+      "hash": "df545ae3541177f7566420b173db611219708935"
     },
     "com.unity.2d.sprite": {
       "version": "1.0.0",

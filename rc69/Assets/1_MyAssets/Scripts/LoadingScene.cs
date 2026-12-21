@@ -1,20 +1,23 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using System.Collections;
 using System.Collections.Generic;
 using Raccoon;
+#if USE_ADS
 using Raccoon.Ads;
-using Raccoon.Controller;
-using Raccoon.Purchase;
 using RCKit.Ads.Main;
-
+#endif
 public class LoadingScene : MonoBehaviour
 {
     [SerializeField] private Slider sliderLoading; // drag Image (fill bar) vào đây
     [SerializeField] private GameObject loadingUI; // drag UI loading panel vào đây
+    public string nameNewScene = "Movement";
+    public string nameUnScene = "Loading";
     private float multi_speed = 1f;
-    [SerializeField] private List<IAPProductData> lstSubCheck;
+
+    public AD_TYPE stopLoad = AD_TYPE.OPEN_AD_FIRST_NATIVE;
+    public AD_TYPE adsShow = AD_TYPE.OPEN_AD_FIRST_NATIVE;
     private void Start()
     {
         LoadScene();
@@ -28,6 +31,7 @@ public class LoadingScene : MonoBehaviour
         StartCoroutine(WaitInterOpenAd());
     }
 
+
     private IEnumerator LoadSceneAsync()
     {
         var delayLoad = 15f;
@@ -38,7 +42,7 @@ public class LoadingScene : MonoBehaviour
         var wait = new WaitForEndOfFrame();
         yield return wait;
         multi_speed = 1f;
-        var operation = SceneManager.LoadSceneAsync("Movement", LoadSceneMode.Additive);
+        var operation = SceneManager.LoadSceneAsync(nameNewScene, LoadSceneMode.Additive);
         operation.allowSceneActivation = false;
         while (timeLoad < delayLoad)
         {
@@ -55,16 +59,20 @@ public class LoadingScene : MonoBehaviour
         }
 
         StopCoroutine(WaitInterOpenAd());
-        RaccoonAdsManager.Instance.StopLoadingAd(AD_TYPE.OPEN_AD_NATIVE);
+#if USE_ADS
+        RaccoonAdsManager.Instance.StopLoadingAd(stopLoad);
+#endif
         sliderLoading.value = 1f;
         Debug.Log("Load Complete");
         yield return wait;
 
-        SceneManager.UnloadSceneAsync("Loading");
-        RaccoonAdsManager.Instance.OnLoadingSceneLoaded();
-        GameData.Get.checkLoadingScene = true;  
-    }
+        SceneManager.UnloadSceneAsync(nameUnScene);
+        GameData.Get.checkLoadingScene = true;
 
+#if USE_ADS
+        RaccoonAdsManager.Instance.OnLoadingSceneLoaded();  
+#endif
+    }
     private IEnumerator WaitInterOpenAd()
     {
         var wait = new WaitForSeconds(1f);
@@ -73,11 +81,13 @@ public class LoadingScene : MonoBehaviour
         {
             yield return wait;
 
-            if (!(RaccoonAdsManager.Instance?.AdsIsReady(AD_TYPE.OPEN_AD_NATIVE) ?? false)) continue;
+#if USE_ADS
+            if (!(RaccoonAdsManager.Instance?.AdsIsReady(adsShow) ?? false)) continue;
             yield return wait;
-            RaccoonAdsManager.Instance.ShowAdUntilLoaded(AD_TYPE.OPEN_AD_NATIVE, false);
+            RaccoonAdsManager.Instance.ShowAdUntilLoaded(adsShow, false, placement: "loading");
             multi_speed = 10f;
             yield return wait;
+#endif
             break;
         }
     }

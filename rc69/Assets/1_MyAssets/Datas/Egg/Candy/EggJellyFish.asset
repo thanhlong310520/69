@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Jelly Fish
   priority: 0
   itemType: 6
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 9b7073d694b18324cb0346d2b4394ea7, type: 3}
   prefab: {fileID: 402871181463223689, guid: 9e53ae7041985f840b747e45ee9fb051, type: 3}
   rarityType: 4
   colorType: 8
@@ -25,5 +25,5 @@ MonoBehaviour:
   monsterSO: {fileID: 11400000, guid: 8fc42a46afaff74f894e47415398e473, type: 2}
   growTime:
     hours: 0
-    minutes: 1
+    minutes: 10
     seconds: 0

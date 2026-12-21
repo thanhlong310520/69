@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Unicorn
   priority: 0
   itemType: 2
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 8836895c9a5960d43a550a577d27de69, type: 3}
   prefab: {fileID: 1400232390229537861, guid: c92a470b5a072b5478dbfe20e972c41e, type: 3}
   rarityType: 8
   colorType: 8

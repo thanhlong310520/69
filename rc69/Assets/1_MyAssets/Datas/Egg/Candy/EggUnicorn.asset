@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Unicorn
   priority: 0
   itemType: 6
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 3fcf4c6b322edea4bab21d9c4b4f285f, type: 3}
   prefab: {fileID: 1152677179638455655, guid: 5a34dc77ed9fcd043922935ded0e0670, type: 3}
   rarityType: 8
   colorType: 8
@@ -25,5 +25,5 @@ MonoBehaviour:
   monsterSO: {fileID: 11400000, guid: 711e19b3429b7a7715b1b5a0f8c9d89e, type: 2}
   growTime:
     hours: 0
-    minutes: 1
+    minutes: 15
     seconds: 0

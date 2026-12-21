@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Pink Dragon
   priority: 0
   itemType: 6
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 99bc3b51215663447bce71b6f18d3fe3, type: 3}
   prefab: {fileID: 5082174366856439315, guid: 5d36449ac35234e41809c74216434e86, type: 3}
   rarityType: 6
   colorType: 8
@@ -25,5 +25,5 @@ MonoBehaviour:
   monsterSO: {fileID: 11400000, guid: 1de89334076f6b8e3c23fa21ee4b43db, type: 2}
   growTime:
     hours: 0
-    minutes: 1
+    minutes: 5
     seconds: 0

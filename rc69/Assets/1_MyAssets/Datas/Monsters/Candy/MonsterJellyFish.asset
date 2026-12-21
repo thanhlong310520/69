@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: Jelly Fish
   priority: 0
   itemType: 2
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 574c3667c456cfc4cb8992cb6c96d493, type: 3}
   prefab: {fileID: 5154893147765573554, guid: 3efde38a8e4f21149ba1a6d6d3029fc5, type: 3}
   rarityType: 4
   colorType: 8

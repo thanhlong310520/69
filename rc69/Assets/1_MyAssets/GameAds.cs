@@ -1,20 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Threading;
-using GoogleMobileAds.Api;
-using GoogleMobileAds.Ump.Api;
+using System.Runtime.CompilerServices;
 using Raccoon;
-using Raccoon.UI;
-using RCKit.Ads.Raccoon;
 using UnityEngine;
-using UnityEngine.UI;
 
 #if ENABLE_RACCOON_JNATIVE
-using RCKit.Ads.JNative;
-using DG.Tweening;
-using Nami;
-using UnityEngine.Events;
-using Raccoon.Controller;
 using RCKit.Ads.Main;
 
 
@@ -27,15 +17,24 @@ using RCKit.Ads.AdMob;
 #if USING_INAPPREVIEW
 using Raccoon.GameService;
 #endif
+
 namespace RCKit.Ads
 {
     public class GameAds : MonoBehaviour
     {
+
+        public AD_TYPE openAdsFist = AD_TYPE.OPEN_AD_FIRST_NATIVE;
+        public AD_TYPE inter = AD_TYPE.OPEN_AD_FIRST_NATIVE;
+        public AD_TYPE banner = AD_TYPE.BANNER_NATIVE;
+        public AD_TYPE interOpen_Second = AD_TYPE.OPEN_AD_FIRST_NATIVE;
+        public AD_TYPE reward = AD_TYPE.OPEN_AD_FIRST_NATIVE;
         public bool IsInterstitialForceNativeAvailable =>
-            IsAdsEnabled && RaccoonAdsManager.Instance.AdsIsReady(AD_TYPE.OPEN_AD_NATIVE);
+            IsAdsEnabled && RaccoonAdsManager.Instance.AdsIsReady(inter);
 
         public static GameAds Get { get; private set; }
         public static bool IsAdsEnabled => PlayerData.Get == null || (PlayerData.Get.isOnAds && !PlayerData.Get.isVipIAP);
+
+        //(old) IsAdsEnabled => PlayerData.Get == null || (PlayerData.Get.isOnAds && !PlayerData.Get.isVipIAP);
 
         bool canShowAppOpen;
         private void Awake()
@@ -51,37 +50,18 @@ namespace RCKit.Ads
         {
             RaccoonAdsManager.Instance.Initialize(() =>
             {
-                Debug.Log("Init Ads");
-                RaccoonAdsManager.Instance.PreloadAdsWaitShow(AD_TYPE.OPEN_AD_NATIVE);
-                if (!IsAdsEnabled)
+                if (IsAdsEnabled)
+                {
+                    Debug.Log("Init Ads");
+                    RaccoonAdsManager.Instance.PreloadAdsWaitShow(openAdsFist);
+                }
+                else
+                {
                     RemoveAds();
+                }
             });
-            SetEventInappReview();
-
-        }
-        public void RemoveAds()
-        {
-            RaccoonAdsManager.Instance.SetAdsRemoved();
-        }
-        public void HideBanner()
-        {
-            RaccoonAdsManager.Instance.HideBanner(AD_TYPE.OPEN_AD_NATIVE);
-        }
-        public void ShowBanner()
-        {
-            RaccoonAdsManager.Instance.ShowBanner(AD_TYPE.OPEN_AD_NATIVE);
-        }
-        public void ShowInter(System.Action<bool> onComplete = null)
-        {
-            RaccoonAdsManager.Instance.ShowAd(AD_TYPE.OPEN_AD_NATIVE, onComplete);
-        }
-        public void ShowInterOpen(System.Action<bool> onComplete = null)
-        {
-            RaccoonAdsManager.Instance.ShowAd(AD_TYPE.OPEN_AD_NATIVE, onComplete);
-        }
-        public void ShowReward(System.Action<bool> onComplete)
-        {
-            RaccoonAdsManager.Instance.ShowAd(AD_TYPE.OPEN_AD_NATIVE, onComplete);
+            
+            SetEventInappReview();  
         }
         void SetEventInappReview()
         {
@@ -93,5 +73,46 @@ namespace RCKit.Ads
 #endif
 
         }
+        public void RemoveAds()
+        {
+            RaccoonAdsManager.Instance.SetAdsRemoved();
+        }
+        public void HideBanner()
+        {
+            RaccoonAdsManager.Instance.HideBanner(banner);
+        }
+        public void ShowBanner()
+        {
+            RaccoonAdsManager.Instance.ShowBanner(banner);
+        }
+        public void ShowInter(System.Action<bool> onComplete = null, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
+        {
+            RaccoonAdsManager.Instance.ShowAd(inter, onComplete,
+                placement: ResolvePlacement(placement, callerMember, callerFile));
+        }
+        public void ShowInterOpen(System.Action<bool> onComplete = null, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
+        {
+            RaccoonAdsManager.Instance.ShowAd(interOpen_Second, onComplete,
+                placement: ResolvePlacement(placement, callerMember, callerFile));
+        }
+        public void ShowReward(System.Action<bool> onComplete, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
+        {
+            RaccoonAdsManager.Instance.ShowAd(reward, onComplete,
+                placement: ResolvePlacement(placement, callerMember, callerFile));
+        }
+
+        // CallerFilePath được ghi lúc compile trên Windows (dấu '\'), còn trên Android/iOS
+        // Path chỉ hiểu '/', nên kit trả về cả đường dẫn máy build làm placement.
+        // Đổi '\' -> '/' trước để placement chỉ còn "File.Hàm" (vd "RebirthPopup.OnClickRevive").
+        // Public để AdsActionManager resolve theo màn gọi thật rồi truyền placement xuống đây.
+        public static string ResolvePlacement(string placement, string callerMember, string callerFile)
+        {
+            return RaccoonAdsManager.ResolvePlacement(placement, callerMember,
+                string.IsNullOrEmpty(callerFile) ? callerFile : callerFile.Replace('\\', '/'));
+        }
+
     }
 }

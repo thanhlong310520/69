@@ -16,7 +16,7 @@ MonoBehaviour:
   itemName: World Tiger
   priority: 0
   itemType: 2
-  spriteIcon: {fileID: 0}
+  spriteIcon: {fileID: 21300000, guid: 75018ba5e9a85f349be1d9a9858fe727, type: 3}
   prefab: {fileID: 2427307397093210227, guid: 64b95d4e8640a8546b5e73090c2cf501, type: 3}
   rarityType: 9
   colorType: 8

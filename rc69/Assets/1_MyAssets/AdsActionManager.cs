@@ -2,6 +2,7 @@ using Raccoon.Controller;
 using Raccoon.UI;
 using RCKit.Ads;
 using System;
+using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -22,7 +23,10 @@ namespace Raccoon.Ads
 #if USE_ADS
 
 
-        public void ShowInterstitialAd(System.Action onDone, System.Action onFail = null)
+        // placement mặc định = "File.Hàm" của màn gọi (vd "RebirthPopup.OnClickRevive"), do compiler điền.
+        // Resolve ngay tại đây, vì nếu để GameAds tự lấy caller thì mọi ad đều thành "AdsActionManager.*".
+        public void ShowInterstitialAd(System.Action onDone, System.Action onFail = null, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
         {
             if (!GameAds.IsAdsEnabled)
             {
@@ -43,10 +47,11 @@ namespace Raccoon.Ads
                     onDone?.Invoke();
                 else
                     onFail?.Invoke();
-            });
+            }, GameAds.ResolvePlacement(placement, callerMember, callerFile));
         }
 
-        public void ShowInterOpenAd(System.Action onDone = null, System.Action onFail = null)
+        public void ShowInterOpenAd(System.Action onDone = null, System.Action onFail = null, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
         {
             if (!GameAds.IsAdsEnabled)
             {
@@ -67,11 +72,12 @@ namespace Raccoon.Ads
                     onDone?.Invoke();
                 else
                     onFail?.Invoke();
-            });
+            }, GameAds.ResolvePlacement(placement, callerMember, callerFile));
         }
 
 
-        public void ShowRewardAds(Action<bool> callback)
+        public void ShowRewardAds(Action<bool> callback, string placement = null,
+            [CallerMemberName] string callerMember = "", [CallerFilePath] string callerFile = "")
         {
 
             var ads = GameAds.Get;
@@ -80,10 +86,10 @@ namespace Raccoon.Ads
                 callback?.Invoke(false);
                 return;
             }
-            ads.ShowReward(callback);
+            ads.ShowReward(callback, GameAds.ResolvePlacement(placement, callerMember, callerFile));
         }
-#else 
-        public void ShowRewardAds(Action<bool> callback)
+#else
+        public void ShowRewardAds(Action<bool> callback, string placement = null)
         {
             callback?.Invoke(true);
         }
